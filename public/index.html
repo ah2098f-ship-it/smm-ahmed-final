@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>👑 إمبراطورية أحمد</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:system-ui, -apple-system, sans-serif; }
+        body { background:#0a0a0a; color:#fff; direction:rtl; overflow-x:hidden; }
+        #securityScreen {
+            height:100vh; display:flex; flex-direction:column; justify-content:center; align-items:center;
+            background:radial-gradient(circle at center, #1a0000 0%, #000 100%);
+            position:relative; overflow:hidden;
+        }
+        #securityScreen::before {
+            content:''; position:absolute; width:200%; height:200%;
+            background:conic-gradient(from 0deg, transparent, rgba(255,215,0,0.1), transparent, rgba(255,0,0,0.1), transparent);
+            animation:rotate 20s linear infinite;
+        }
+        @keyframes rotate { 100% { transform:rotate(360deg); } }
+        .crown { font-size:80px; z-index:1; animation:pulse 1.5s infinite; }
+        @keyframes pulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.2); } }
+        .glow-text {
+            font-size:3.5rem; color:#ffd700; text-shadow:0 0 30px rgba(255,215,0,0.5), 0 0 60px rgba(255,215,0,0.3);
+            z-index:1; margin:20px 0; text-align:center; animation:neonPulse 2s infinite;
+        }
+        @keyframes neonPulse {
+            0%, 100% { text-shadow:0 0 20px rgba(255,215,0,0.5), 0 0 40px rgba(255,215,0,0.3); }
+            50% { text-shadow:0 0 40px rgba(255,215,0,0.8), 0 0 80px rgba(255,215,0,0.6); }
+        }
+        .shield-bar {
+            width:300px; height:4px; background:#333; margin:20px auto; border-radius:2px; overflow:hidden; z-index:1;
+        }
+        .shield-bar::after {
+            content:''; display:block; height:100%; width:0%;
+            background:linear-gradient(90deg, #ffd700, #ff0000, #ffd700);
+            animation:loading 3s forwards;
+        }
+        @keyframes loading { 100% { width:100%; } }
+        .security-sub { color:#888; z-index:1; font-size:0.9rem; text-align:center; margin-top:10px; }
+        #loginScreen {
+            height:100vh; background:#0a0a0a; display:none; flex-direction:column; justify-content:center; align-items:center;
+            padding:20px;
+        }
+        .login-box {
+            background:#1a1a1a; padding:30px; border:1px solid #ffd700; border-radius:15px;
+            text-align:center; width:100%; max-width:400px; box-shadow:0 0 50px rgba(255,215,0,0.1);
+        }
+        .login-box h2 { color:#ffd700; margin-bottom:20px; }
+        .login-box input {
+            width:100%; padding:12px; margin:10px 0; background:#0a0a0a; border:1px solid #333;
+            color:#fff; border-radius:8px; font-size:1rem;
+        }
+        .login-box input:focus { border-color:#ffd700; outline:none; }
+        #mainContent { display:none; }
+        .navbar {
+            background:#0a0a0a; padding:15px 20px; display:flex; justify-content:space-between; align-items:center;
+            border-bottom:1px solid #222;
+        }
+        .logo { color:#ffd700; font-weight:bold; font-size:1.5rem; display:flex; align-items:center; gap:10px; }
+        .logo i { font-size:2rem; }
+        .side-menu {
+            position:fixed; top:0; right:-300px; width:280px; height:100vh;
+            background:#111; border-left:1px solid #ffd700; transition:0.3s ease; padding:20px; z-index:999;
+        }
+        .side-menu.active { right:0; }
+        .side-menu .close-btn { color:#ffd700; font-size:1.5rem; cursor:pointer; text-align:left; margin-bottom:20px; }
+        .side-menu a {
+            display:flex; align-items:center; gap:15px; color:#fff; padding:15px 0;
+            border-bottom:1px solid #222; text-decoration:none; transition:0.3s;
+        }
+        .side-menu a:hover { color:#ffd700; }
+        .side-menu a i { width:25px; color:#ffd700; }
+        .menu-toggle { color:#ffd700; font-size:1.5rem; cursor:pointer; }
+        .page { display:none; padding:20px; max-width:600px; margin:0 auto; }
+        .page.active { display:block; animation:fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+        .balance-card {
+            background:linear-gradient(135deg, #1a1a1a, #0a0a0a); padding:30px;
+            border:1px solid #ffd700; border-radius:15px; text-align:center; margin-bottom:20px;
+        }
+        .balance-card h3 { color:#888; font-size:0.9rem; }
+        .balance-card .amount { font-size:2.5rem; color:#ffd700; font-weight:bold; }
+        .balance-card .rank { color:#ffd700; margin-top:5px; font-size:0.9rem; }
+        .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:15px; }
+        .grid-2 .card {
+            background:#1a1a1a; padding:20px; border-radius:15px; text-align:center; border:1px solid #333;
+            transition:0.3s; cursor:pointer;
+        }
+        .grid-2 .card:hover { border-color:#ffd700; transform:scale(1.02); }
+        .grid-2 .card i { font-size:2.5rem; margin-bottom:10px; color:#ffd700; }
+        .grid-2 .card h4 { color:#fff; margin-bottom:5px; }
+        .grid-2 .card p { color:#888; font-size:0.8rem; }
+        .services-filter { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:15px; }
+        .services-filter button {
+            background:#1a1a1a; border:1px solid #333; color:#fff; padding:8px 15px;
+            border-radius:20px; cursor:pointer; font-size:0.8rem; transition:0.3s;
+        }
+        .services-filter button.active { border-color:#ffd700; color:#ffd700; }
+        .service-item {
+            background:#1a1a1a; padding:15px; border-radius:10px; border:1px solid #333;
+            margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;
+        }
+        .service-item h4 { font-size:0.9rem; margin-bottom:3px; }
+        .service-item p { color:#888; font-size:0.8rem; }
+        .service-item .price { color:#ffd700; font-weight:bold; }
+        .btn-gold {
+            background:#ffd700; color:#000; padding:12px 20px; border:none; border-radius:8px;
+            font-weight:bold; cursor:pointer; width:100%; margin-top:10px; font-size:1rem;
+        }
+        .btn-gold:hover { background:#ffed4a; }
+    </style>
+</head>
+<body>
+    <div id="securityScreen">
+        <div class="crown">👑</div>
+        <h1 class="glow-text">إمبراطورية أحمد</h1>
+        <div class="shield-bar"></div>
+        <p class="security-sub">🔐 تم تفعيل AES-256 & Cloudflare DDoS Protection</p>
+        <p class="security-sub" style="margin-top:0;">✅ جاري تحميل الخدمات من smm.africa...</p>
+    </div>
+    <div id="loginScreen">
+        <div class="login-box">
+            <h2>👑 الدخول إلى الإمبراطورية</h2>
+            <input type="text" id="loginUser" placeholder="اسم المستخدم">
+            <input type="password" id="loginPass" placeholder="كلمة المرور">
+            <button class="btn-gold" onclick="handleLogin()">🚀 دخول</button>
+            <p style="color:#888; font-size:0.8rem; margin-top:10px;">(المستخدم الجديد يُنشأ تلقائياً)</p>
+        </div>
+    </div>
+    <div id="mainContent">
+        <nav class="navbar">
+            <div class="logo"><i class="fas fa-crown"></i> إمبراطورية أحمد</div>
+            <div class="menu-toggle" onclick="toggleMenu()"><i class="fas fa-bars"></i></div>
+        </nav>
+        <div class="side-menu" id="sideMenu">
+            <div class="close-btn" onclick="toggleMenu()"><i class="fas fa-times"></i></div>
+            <a href="#" onclick="showPage('dashboard'); toggleMenu();"><i class="fas fa-home"></i> لوحة القيادة</a>
+            <a href="#" onclick="showPage('smm'); toggleMenu();"><i class="fas fa-bolt"></i> خدمات SMM</a>
+            <a href="#" onclick="showPage('store'); toggleMenu();"><i class="fas fa-shopping-cart"></i> المتجر</a>
+            <a href="#" onclick="showPage('jobs'); toggleMenu();"><i class="fas fa-briefcase"></i> التوظيف</a>
+            <a href="#" onclick="showPage('academy'); toggleMenu();"><i class="fas fa-graduation-cap"></i> الأكاديمية</a>
+            <a href="#" onclick="showPage('ads'); toggleMenu();"><i class="fas fa-ad"></i> الإعلانات</a>
+            <a href="#" onclick="showPage('apps'); toggleMenu();"><i class="fas fa-mobile-alt"></i> التطبيقات</a>
+            <a href="#" onclick="showPage('hosting'); toggleMenu();"><i class="fas fa-server"></i> الاستضافة</a>
+            <a href="#" onclick="showPage('finance'); toggleMenu();"><i class="fas fa-coins"></i> الخدمات المالية</a>
+            <a href="#" onclick="showPage('offers'); toggleMenu();"><i class="fas fa-tags"></i> العروض</a>
+            <a href="#" onclick="showPage('ai'); toggleMenu();"><i class="fas fa-brain"></i> الذكاء الاصطناعي</a>
+            <a href="#" onclick="showPage('support'); toggleMenu();"><i class="fas fa-headset"></i> الدعم</a>
+        </div>
+        <div id="dashboard" class="page active">
+            <h1 style="color:#ffd700; font-size:1.5rem; text-align:center; margin-bottom:20px;">مرحبا بك في إمبراطورية أحمد</h1>
+            <div class="balance-card">
+                <h3>الرصيد المتاح (USD)</h3>
+                <div class="amount" id="balanceDisplay">$0.00</div>
+                <div class="rank" id="rankDisplay">⭐ إمبراطوري</div>
+            </div>
+            <div class="grid-2">
+                <div class="card" onclick="showPage('smm')"><i class="fas fa-bolt"></i><h4>خدمات SMM</h4><p>متابعين، إعجابات، مشاهدات</p></div>
+                <div class="card" onclick="showPage('store')"><i class="fas fa-shopping-cart"></i><h4>المتجر</h4><p>بوتات، تصاميم، خدمات</p></div>
+                <div class="card" onclick="showPage('jobs')"><i class="fas fa-briefcase"></i><h4>التوظيف</h4><p>وظائف ومستقلين</p></div>
+                <div class="card" onclick="showPage('ai')"><i class="fas fa-brain"></i><h4>الذكاء الاصطناعي</h4><p>أسئلة، صور، أكواد</p></div>
+            </div>
+        </div>
+        <div id="smm" class="page">
+            <h1 style="color:#ffd700; font-size:1.5rem; margin-bottom:15px;">⚡ خدمات SMM</h1>
+            <div class="services-filter" id="filterContainer">
+                <button class="active" onclick="filterServices('all')">الكل</button>
+                <button onclick="filterServices('instagram')">إنستغرام</button>
+                <button onclick="filterServices('tiktok')">تيك توك</button>
+                <button onclick="filterServices('telegram')">تيليجرام</button>
+                <button onclick="filterServices('youtube')">يوتيوب</button>
+            </div>
+            <div id="servicesList"><p style="color:#888; text-align:center;">جاري تحميل الخدمات...</p></div>
+        </div>
+        <div id="store" class="page">
+            <h1 style="color:#ffd700; font-size:1.5rem; margin-bottom:15px;">🛒 المتجر الإلكتروني</h1>
+            <div style="background:#1a1a1a; padding:15px; border-radius:10px; border:1px solid #ffd700; margin-bottom:10px;">
+                <h4 style="color:#ffd700;">بوتات تيليجرام</h4>
+                <p style="color:#888;">بوتات جاهزة للاستخدام الفوري</p>
+                <button class="btn-gold" style="margin-top:5px;">شراء (10$)</button>
+            </div>
+            <div style="background:#1a1a1a; padding:15px; border-radius:10px; border:1px solid #ffd700; margin-bottom:10px;">
+                <h4 style="color:#ffd700;">تصاميم إنستغرام</h4>
+                <p style="color:#888;">قوالب جاهزة للقص</p>
+                <button class="btn-gold" style="margin-top:5px;">شراء (5$)</button>
+            </div>
+        </div>
+        <div id="jobs" class="page">
+            <h1 style="color:#ffd700; font-size:1.5rem; margin-bottom:15px;">💼 التوظيف الذكي</h1>
+            <div style="background:#1a1a1a; padding:15px; border-radius:10px; border:1px solid #ffd700; margin-bottom:10px;">
+                <h4 style="color:#ffd700;">مطلوب مطور ووردبريس</h4>
+                <p style="color:#888;">شركة تبحث عن مطور لموقعها</p>
+                <button class="btn-gold" style="margin-top:5px;">تقدم الآن</button>
+            </div>
+        </div>
+        <div id="academy" class="page">
+            <h1 style="color:#ffd700; font-size:1.5rem; margin-bottom:15px;">🎓 الأكاديمية</h1>
+            <div style="background:#1a1a1a; padding:15px; border-radius:10px; border:1px solid #ffd700; margin-bottom:10px;">
+                <h4 style="color:#ffd700;">دورة برمجة بايثون</h4>
+                <p style="color:#888;">تعلم البرمجة من الصفر</p>
+                <button class="btn-gold" style="margin-top:5px;">اشترك (20$)</button>
+            </div>
+        </div>
+        <div id="ads" class="page">
+            <h1 style="color:#ffd700; font-size:1.5rem; margin-bottom:15px;">📢 الإعلانات الذكية</h1>
+            <div style="background:#1a1a1a; padding:15px; border-radius:10px; border:1px solid #ffd700; margin-bottom:10px;">
+                <h4 style="color:#ffd700;">حملة إعلانية على إنستغرام</h4>
+                <p style="color:#888;">استهداف 1000 شخص</p>
+                <button class="btn-gold" style="margin-top:5px;">إطلاق (15$)</button>
+            </div>
+        </div>
+        <div id="apps" class="page">
+            <h1 style="color:#ffd700; font-size:1.5rem; margin-bottom:15px;">📱 التطبيقات الجاهزة</h1>
+            <div style="background:#1a1a1a; padding:15px; border-radius:10px; border:1px solid #ffd700; margin-bottom:10px;">
+                <h4 style="color:#ffd700;">تطبيق حاسبة بسيطة</h4>
+                <p style="color:#888;">تطبيق أندرويد جاهز</p>
+                <button class="btn-gold" style="margin-top:5px;">شراء (8$)</button>
+            </div>
+        </div>
+        <div id="hosting" class="page">
+            <h1 style="color:#ffd700; font-size:1.5rem; margin-bottom:15px;">🌐 الاستضافة والنطاقات</h1>
+            <div style="background:#1a1a1a; padding:15px; border-radius:10px; border:1px solid #ffd700; margin-bottom:10px;">
+                <h4 style="color:#ffd700;">باقة استضافة 1 جيجابايت</h4>
+                <p style="color:#888;">مساحة آمنة لموقعك</p>
+                <button class="btn-gold" style="margin-top:5px;">اشترك (5$/شهر)</button>
+            </div>
+        </div>
+        <div id="finance" class="page">
+            <h1 style="color:#ffd700; font-size:1.5rem; margin-bottom:15px;">💰 الخدمات المالية</h1>
+            <div style="background:#1a1a1a; padding:15px; border-radius:10px; border:1px solid #ffd700; margin-bottom:10px;">
+                <h4 style="color:#ffd700;">حاسبة الصرف</h4>
+                <p style="color:#888;">تحويل الدولار إلى دينار</p>
+                <input type="number" id="exchangeAmount" placeholder="المبلغ بالدولار" style="width:100%; padding:10px; margin:5px 0; background:#0a0a0a; border:1px solid #333; color:#fff; border-radius:5px;">
+                <button class="btn-gold" onclick="calculateExchange()">حساب الصرف</button>
+                <div id="exchangeResult" style="margin-top:10px; padding:10px; background:#0a0a0a; border-radius:5px; text-align:center;"></div>
+            </div>
+        </div>
+        <div id="offers" class="page">
+            <h1 style="color:#ffd700; font-size:1.5rem; margin-bottom:15px;">🏷️ العروض والتخفيضات</h1>
+            <div style="background:#1a1a1a; padding:15px; border-radius:10px; border:1px solid #ffd700; margin-bottom:10px;">
+                <h4 style="color:#ffd700;">خصم 20% على خدمات إنستغرام</h4>
+                <p style="color:#888;">عرض لفترة محدودة</p>
+                <button class="btn-gold" style="margin-top:5px;">استفد من العرض</button>
+            </div>
+        </div>
+        <div id="ai" class="page">
+            <h1 style="color:#ffd700; font-size:1.5rem; margin-bottom:15px;">🧠 الذكاء الاصطناعي</h1>
+            <div style="background:#1a1a1a; padding:15px; border-radius:10px; border:1px solid #ffd700; margin-bottom:10px;">
+                <h4 style="color:#ffd700;">التجربة المجانية</h4>
+                <p style="color:#888;">احصل على 10 أسئلة مجانية لتجربة الخدمة</p>
+                <button class="btn-gold" onclick="askAI()">جرب مجاناً</button>
+                <div id="aiResult" style="margin-top:10px; padding:10px; background:#0a0a0a; border-radius:5px; text-align:center; display:none;"></div>
+            </div>
+            <div style="background:#1a1a1a; padding:15px; border-radius:10px; border:1px solid #ffd700; margin-bottom:10px;">
+                <h4 style="color:#ffd700;">اشتراكات الذكاء الاصطناعي</h4>
+                <p style="color:#888;">- الأساسي: 500 سؤال + 20 صورة (4$/شهر)</p>
+                <p style="color:#888;">- الاحترافي: 2000 سؤال + 50 صورة + أكواد (8$/شهر)</p>
+                <button class="btn-gold" onclick="subscribeAI('basic')">اشترك (أساسي)</button>
+                <button class="btn-gold" onclick="subscribeAI('pro')" style="margin-top:5px;">اشترك (احترافي)</button>
+                <div id="subResult" style="margin-top:10px; padding:10px; background:#0a0a0a; border-radius:5px; text-align:center; display:none;"></div>
+            </div>
+        </div>
+        <div id="support" class="page">
+            <h1 style="color:#ffd700; font-size:1.5rem; margin-bottom:15px;">🤖 الدعم الذكي</h1>
+            <div style="background:#1a1a1a; border-radius:15px; border:1px solid #333; overflow:hidden; max-width:500px; margin:0 auto;">
+                <div style="background:#ffd700; padding:15px; text-align:center; color:#000; font-weight:bold;">مساعدك الإمبراطوري</div>
+                <div id="chatMessages" style="height:200px; overflow-y:auto; padding:10px; background:#0a0a0a;">
+                    <div style="margin:10px 0; padding:10px; background:#333; border-radius:10px; max-width:80%; color:#fff;">مرحباً! كيف يمكنني مساعدتك؟</div>
+                </div>
+                <div style="display:flex; padding:10px; border-top:1px solid #333; background:#0a0a0a;">
+                    <input type="text" id="chatInput" placeholder="اكتب سؤالك..." style="flex:1; padding:10px; border:none; background:#1a1a1a; color:#fff; border-radius:5px;">
+                    <button onclick="sendChat()" style="padding:10px 20px; background:#ffd700; border:none; color:#000; border-radius:5px; margin-left:10px; cursor:pointer;"><i class="fas fa-paper-plane"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        let currentUser = "";
+        setTimeout(() => {
+            document.getElementById('securityScreen').style.display = 'none';
+            document.getElementById('loginScreen').style.display = 'flex';
+        }, 3000);
+        function toggleMenu() { document.getElementById('sideMenu').classList.toggle('active'); }
+        function showPage(id) { document.querySelectorAll('.page').forEach(p => p.classList.remove('active')); document.getElementById(id).classList.add('active'); }
+        async function handleLogin() {
+            const username = document.getElementById('loginUser').value.trim();
+            const password = document.getElementById('loginPass').value.trim();
+            if (!username) return alert('يرجى إدخال اسم المستخدم');
+            currentUser = username;
+            const res = await fetch('/api/login', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ username, password: password || "1234" }) });
+            const data = await res.json();
+            if (data.success) {
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('mainContent').style.display = 'block';
+                document.getElementById('balanceDisplay').textContent = '$' + data.balance.toFixed(2);
+                document.getElementById('rankDisplay').textContent = '⭐ ' + data.rank;
+                loadServices();
+            } else { alert(data.error); }
+        }
+        let allServices = {};
+        async function loadServices() {
+            try {
+                const res = await fetch('/api/fetch-services', { method: 'POST' });
+                const data = await res.json();
+                allServices = data;
+                renderServices('all');
+            } catch { document.getElementById('servicesList').innerHTML = '<p style="color:red; text-align:center;">فشل تحميل الخدمات</p>'; }
+        }
+        function filterServices(category) {
+            document.querySelectorAll('.services-filter button').forEach(b => b.classList.remove('active'));
+            document.querySelector(`.services-filter button[onclick*="${category}"]`).classList.add('active');
+            renderServices(category);
+        }
+        function renderServices(category) {
+            const container = document.getElementById('servicesList');
+            container.innerHTML = '';
+            let list = category === 'all' ? Object.values(allServices).flat() : allServices[category] || [];
+            if (list.length === 0) {
+                container.innerHTML = '<p style="color:#888; text-align:center;">لا توجد خدمات في هذه الفئة</p>';
+                return;
+            }
+            list.forEach(s => {
+                const div = document.createElement('div');
+                div.className = 'service-item';
+                div.innerHTML = `<div><h4>${s.name}</h4><p>الحد الأدنى: ${s.min || 1} | الحد الأقصى: ${s.max || 10000}</p></div><div class="price">${s.displayPrice || s.priceUSD || '0.00'}</div>`;
+                container.appendChild(div);
+            });
+        }
+        async function askAI() {
+            const result = document.getElementById('aiResult');
+            result.style.display = 'block';
+            result.innerHTML = '⏳ جاري معالجة السؤال...';
+            const res = await fetch('/api/ai/ask', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ username: currentUser, question: 'ما هو الذكاء الاصطناعي؟' }) });
+            const data = await res.json();
+            if (data.success) {
+                result.innerHTML = `<span style="color:lime;">✅ ${data.answer}</span><br><span style="color:#888;">الأسئلة المتبقية: ${data.remainingQuestions}</span>`;
+            } else {
+                result.innerHTML = `<span style="color:red;">❌ ${data.error}</span>`;
+            }
+        }
+        async function subscribeAI(plan) {
+            const result = document.getElementById('subResult');
+            result.style.display = 'block';
+            result.innerHTML = '⏳ جاري الاشتراك...';
+            const res = await fetch('/api/ai/subscribe', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ username: currentUser, plan }) });
+            const data = await res.json();
+            if (data.success) {
+                result.innerHTML = `<span style="color:lime;">✅ ${data.message}</span>`;
+            } else {
+                result.innerHTML = `<span style="color:red;">❌ ${data.error}</span>`;
+            }
+        }
+        function calculateExchange() {
+            const amount = parseFloat(document.getElementById('exchangeAmount').value);
+            const result = document.getElementById('exchangeResult');
+            if (!amount) return result.innerHTML = '❌ أدخل المبلغ';
+            const iqd = amount * 1500;
+            result.innerHTML = `<span style="color:#ffd700;">${amount} USD = ${iqd.toLocaleString()} دينار عراقي</span>`;
+        }
+        document.getElementById('chatInput').addEventListener('keypress', (e) => { if (e.key === 'Enter') sendChat(); });
+        async function sendChat() {
+            const input = document.getElementById('chatInput');
+            const messages = document.getElementById('chatMessages');
+            const text = input.value.trim();
+            if (!text) return;
+            messages.innerHTML += `<div style="margin:10px 0; padding:10px; background:#ffd700; color:#000; border-radius:10px; max-width:80%; margin-left:auto;">${text}</div>`;
+            input.value = '';
+            messages.scrollTop = messages.scrollHeight;
+            const res = await fetch('/api/chat-bot', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ msg: text }) });
+            const data = await res.json();
+            setTimeout(() => {
+                messages.innerHTML += `<div style="margin:10px 0; padding:10px; background:#333; border-radius:10px; max-width:80%; color:#fff;">🤖 ${data.reply}</div>`;
+                messages.scrollTop = messages.scrollHeight;
+            }, 800);
+        }
+    </script>
+</body>
+</html>
